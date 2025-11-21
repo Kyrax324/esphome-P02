@@ -1,0 +1,31 @@
+addressable_lambda:
+  name: "Glitter (Current Color)"
+  update_interval: 16ms
+  lambda: |-
+    static uint8_t brightness[580] = {0};
+    auto color = current_color;
+
+    // Fade all pixels
+    for (int i = 0; i < it.size(); i++) {
+      if (brightness[i] > 10) {
+        brightness[i] -= 10;
+      } else {
+        brightness[i] = 0;
+      }
+    }
+
+    // Add random sparkles
+    if (esphome::random_uint32() % 100 < 20) {
+      int pos = esphome::random_uint32() % it.size();
+      brightness[pos] = 255;
+    }
+
+    // Apply brightness
+    for (int i = 0; i < it.size(); i++) {
+      float b = brightness[i] / 255.0f;
+      it[i] = Color(
+        color.r * b,
+        color.g * b,
+        color.b * b
+      );
+    }

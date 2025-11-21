@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LED Control - Livingroom Ceiling Light</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        h1 { text-align: center; color: #4CAF50; }
+        .control-group {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+        label {
+            display: block;
+            margin: 10px 0 5px;
+            font-weight: bold;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 4px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #45a049; }
+        button:active { background: #3d8b40; }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .status.connected { background: #4CAF50; }
+        .status.disconnected { background: #f44336; }
+        .color-preview {
+            width: 100%;
+            height: 50px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎄 Livingroom Ceiling Light</h1>
+
+    <div class="status disconnected" id="status">Disconnected</div>
+
+    <div class="control-group">
+        <h3>Connection</h3>
+        <label>Device IP:</label>
+        <input type="text" id="deviceIP" value="192.168.100.31" placeholder="192.168.100.31">
+        <button onclick="connect()">Connect</button>
+    </div>
+
+    <div class="control-group">
+        <h3>Power</h3>
+        <button onclick="turnOn()">Turn ON</button>
+        <button onclick="turnOff()">Turn OFF</button>
+    </div>
+
+    <div class="control-group">
+        <h3>RGB Color</h3>
+        <div class="color-preview" id="colorPreview"></div>
+        <label>Red: <span id="redValue">255</span></label>
+        <input type="range" id="red" min="0" max="255" value="255" oninput="updateColor()">
+
+        <label>Green: <span id="greenValue">255</span></label>
+        <input type="range" id="green" min="0" max="255" value="255" oninput="updateColor()">
+
+        <label>Blue: <span id="blueValue">255</span></label>
+        <input type="range" id="blue" min="0" max="255" value="255" oninput="updateColor()">
+
+        <button onclick="applyColor()">Apply Color</button>
+    </div>
+
+    <div class="control-group">
+        <h3>Brightness</h3>
+        <label>Brightness: <span id="brightnessValue">100</span>%</label>
+        <input type="range" id="brightness" min="0" max="100" value="100" oninput="updateBrightness()">
+        <button onclick="applyBrightness()">Apply Brightness</button>
+    </div>
+
+    <div class="control-group">
+        <h3>White Temperatures</h3>
+        <button onclick="setWhite(3000)">3000K Warm White</button>
+        <button onclick="setWhite(4000)">4000K Neutral White</button>
+        <button onclick="setWhite(6000)">6000K Cool White</button>
+    </div>
+
+    <div class="control-group">
+        <h3>Quick Actions</h3>
+        <button onclick="randomColor()">Random Color</button>
+    </div>
+
+    <script>
+        const API_URL = 'http://192.168.100.31';
+
+        async function apiCall(endpoint, data = {}) {
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                document.getElementById('status').textContent = 'API Error: ' + error.message;
+            }
+        }
+
+        async function connect() {
+            const ip = document.getElementById('deviceIP').value;
+            try {
+                const response = await fetch(`http://${ip}/light/led_strip`);
+                if (response.ok) {
+                    document.getElementById('status').textContent = 'Connected';
+                    document.getElementById('status').className = 'status connected';
+                } else {
+                    throw new Error('Cannot connect');
+                }
+            } catch (error) {
+                document.getElementById('status').textContent = 'Connection Failed';
+                document.getElementById('status').className = 'status disconnected';
+                alert('Cannot connect to device. Make sure:\n1. IP address is correct\n2. Device has web server enabled\n3. You are on the same network');
+            }
+        }
+
+        async function turnOn() {
+            await apiCall('/light/led_strip/turn_on');
+        }
+
+        async function turnOff() {
+            await apiCall('/light/led_strip/turn_off');
+        }
+
+        function updateColor() {
+            const r = document.getElementById('red').value;
+            const g = document.getElementById('green').value;
+            const b = document.getElementById('blue').value;
+
+            document.getElementById('redValue').textContent = r;
+            document.getElementById('greenValue').textContent = g;
+            document.getElementById('blueValue').textContent = b;
+
+            document.getElementById('colorPreview').style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+        }
+
+        async function applyColor() {
+            const r = parseInt(document.getElementById('red').value) / 255;
+            const g = parseInt(document.getElementById('green').value) / 255;
+            const b = parseInt(document.getElementById('blue').value) / 255;
+
+            await apiCall('/light/led_strip/turn_on', {
+                state: 'ON',
+                r: r,
+                g: g,
+                b: b
+            });
+        }
+
+        function updateBrightness() {
+            const brightness = document.getElementById('brightness').value;
+            document.getElementById('brightnessValue').textContent = brightness;
+        }
+
+        async function applyBrightness() {
+            const brightness = parseInt(document.getElementById('brightness').value) / 100;
+            await apiCall('/light/led_strip/turn_on', {
+                state: 'ON',
+                brightness: brightness
+            });
+        }
+
+        async function setWhite(temp) {
+            let r, g, b;
+            if (temp === 3000) {
+                r = 1.0; g = 0.71; b = 0.42;
+            } else if (temp === 4000) {
+                r = 1.0; g = 0.86; b = 0.68;
+            } else if (temp === 6000) {
+                r = 1.0; g = 1.0; b = 1.0;
+            }
+
+            await apiCall('/light/led_strip/turn_on', {
+                state: 'ON',
+                r: r,
+                g: g,
+                b: b
+            });
+        }
+
+        async function randomColor() {
+            const r = Math.random();
+            const g = Math.random();
+            const b = Math.random();
+
+            await apiCall('/light/led_strip/turn_on', {
+                state: 'ON',
+                r: r,
+                g: g,
+                b: b
+            });
+
+            // Update UI
+            document.getElementById('red').value = Math.floor(r * 255);
+            document.getElementById('green').value = Math.floor(g * 255);
+            document.getElementById('blue').value = Math.floor(b * 255);
+            updateColor();
+        }
+
+        // Initialize color preview
+        updateColor();
+
+        // Auto-connect on load
+        setTimeout(connect, 500);
+    </script>
+</body>
+</html>

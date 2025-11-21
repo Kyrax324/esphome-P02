@@ -1,0 +1,15 @@
+addressable_lambda:
+  name: "熔岩灯"
+  update_interval: 50ms
+  lambda: |-
+    static uint16_t offset = 0;
+    auto current = current_color;
+
+    for (int i = 0; i < it.size(); i++) {
+      float wave1 = (sin((i + offset) * 0.05) + 1.0) / 2.0;
+      float wave2 = (sin((i - offset * 0.7) * 0.03) + 1.0) / 2.0;
+      float brightness = (wave1 * wave2);
+
+      it[i] = Color(current.r * brightness, current.g * brightness, current.b * brightness);
+    }
+    offset++;

@@ -1,0 +1,43 @@
+addressable_lambda:
+  name: "J.A.R.V.I.S. 启动"
+  update_interval: 1ms
+  lambda: |-
+    static int progress = 0;
+    static bool reverse = false;
+    static bool initialized = false;
+    const int scan_width = 10;
+
+    // Set default cyan color on first run
+    if (!initialized) {
+      auto call = id(led_strip).turn_on();
+      call.set_rgb(0.0, 0.7, 1.0);  // Cyan (JARVIS blue)
+      call.perform();
+      initialized = true;
+    }
+
+    auto current = current_color;
+
+    // Clear all LEDs
+    it.all() = Color(0, 0, 0);
+
+    // Draw the scan with trailing fade
+    for (int i = 0; i < scan_width; i++) {
+      int pos = progress - i;
+      if (pos >= 0 && pos < it.size()) {
+        float brightness = 1.0 - (float(i) / scan_width);
+        it[pos] = Color(current.r * brightness, current.g * brightness, current.b * brightness);
+      }
+    }
+
+    // Move the scan position
+    if (!reverse) {
+      progress += 3;
+      if (progress >= it.size()) {
+        reverse = true;
+      }
+    } else {
+      progress -= 3;
+      if (progress < 0) {
+        reverse = false;
+      }
+    }

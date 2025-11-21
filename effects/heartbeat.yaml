@@ -1,0 +1,26 @@
+addressable_lambda:
+  name: "Heartbeat (Current Color)"
+  update_interval: 16ms
+  lambda: |-
+    static int step = 0;
+    auto color = current_color;
+
+    // Heartbeat pattern: beat-beat-pause
+    float brightness = 0.0f;
+    int cycle = step % 100;
+
+    if (cycle < 15) {
+      // First beat
+      brightness = sin((cycle / 15.0f) * 3.14159f);
+    } else if (cycle >= 20 && cycle < 35) {
+      // Second beat
+      brightness = sin(((cycle - 20) / 15.0f) * 3.14159f);
+    }
+
+    it.all() = Color(
+      color.r * brightness,
+      color.g * brightness,
+      color.b * brightness
+    );
+
+    step++;

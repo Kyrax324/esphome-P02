@@ -1,0 +1,19 @@
+addressable_lambda:
+  name: "Wave (Current Color)"
+  update_interval: 16ms
+  lambda: |-
+    static int position = 0;
+    auto color = current_color;
+
+    for (int i = 0; i < it.size(); i++) {
+      float distance = abs(i - position);
+      float brightness = max(0.0f, 1.0f - (distance / 20.0f));
+      it[i] = Color(
+        color.r * brightness,
+        color.g * brightness,
+        color.b * brightness
+      );
+    }
+
+    position++;
+    if (position >= it.size()) position = 0;

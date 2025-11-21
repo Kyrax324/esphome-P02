@@ -1,0 +1,13 @@
+addressable_lambda:
+  name: "海浪"
+  update_interval: 16ms
+  lambda: |-
+    static uint16_t offset = 0;
+
+    for (int i = 0; i < it.size(); i++) {
+      float wave = (sin((i + offset) * 0.04) + 1.0) / 2.0;
+      int g = wave * 100;
+      int b = 150 + wave * 105;
+      it[i] = Color(0, g, b);
+    }
+    offset += 2;

@@ -1,0 +1,15 @@
+addressable_lambda:
+  name: "呼吸灯"
+  update_interval: 16ms
+  lambda: |-
+    static uint16_t progress = 0;
+    auto current = current_color;
+
+    // 使用sin波形实现平滑呼吸效果，加快速度
+    float breath = (sin(progress * 0.015) + 1.0) / 2.0;
+
+    for (int i = 0; i < it.size(); i++) {
+      it[i] = Color(current.r * breath, current.g * breath, current.b * breath);
+    }
+    progress++;
+    if (progress >= 420) progress = 0;

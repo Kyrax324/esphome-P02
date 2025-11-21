@@ -1,0 +1,35 @@
+addressable_lambda:
+  name: "雨滴"
+  update_interval: 30ms
+  lambda: |-
+    static int drops[10] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+    const int drop_length = 8;
+
+    // Fade all LEDs
+    for (int i = 0; i < it.size(); i++) {
+      auto color = it[i].get();
+      it[i] = Color(0, 0, color.b * 0.7);
+    }
+
+    // Update drops
+    for (int d = 0; d < 10; d++) {
+      if (drops[d] == -1 && (esp_random() % 100) < 10) {
+        drops[d] = 0;
+      }
+
+      if (drops[d] >= 0) {
+        // Draw drop with tail
+        for (int i = 0; i < drop_length; i++) {
+          int pos = drops[d] - i;
+          if (pos >= 0 && pos < (int)it.size()) {
+            float brightness = 1.0 - (float(i) / drop_length);
+            it[pos] = Color(0, 0, 200 * brightness);
+          }
+        }
+
+        drops[d] += 4;
+        if (drops[d] >= (int)it.size() + drop_length) {
+          drops[d] = -1;
+        }
+      }
+    }

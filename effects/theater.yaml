@@ -1,0 +1,17 @@
+addressable_lambda:
+  name: "剧场追逐"
+  update_interval: 100ms
+  lambda: |-
+    static int offset = 0;
+    const int spacing = 3;
+    auto current = current_color;
+
+    for (int i = 0; i < it.size(); i++) {
+      if ((i + offset) % spacing == 0) {
+        it[i] = Color(current.r, current.g, current.b);
+      } else {
+        it[i] = Color(0, 0, 0);
+      }
+    }
+    offset++;
+    if (offset >= spacing) offset = 0;

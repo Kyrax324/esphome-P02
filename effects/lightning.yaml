@@ -1,0 +1,26 @@
+addressable_lambda:
+  name: "闪电"
+  update_interval: 16ms
+  lambda: |-
+    static int flash_delay = 0;
+    static int flash_brightness = 0;
+    static bool flashing = false;
+
+    if (!flashing && (esp_random() % 1000) < 3) {
+      // Start a new flash
+      flashing = true;
+      flash_delay = (esp_random() % 3) + 1;
+      flash_brightness = (esp_random() % 105) + 150;
+    }
+
+    if (flashing) {
+      if (flash_delay > 0) {
+        flash_delay--;
+        it.all() = Color(flash_brightness, flash_brightness, flash_brightness);
+      } else {
+        flashing = false;
+        it.all() = Color(0, 0, 0);
+      }
+    } else {
+      it.all() = Color(0, 0, 0);
+    }

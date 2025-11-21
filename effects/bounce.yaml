@@ -1,0 +1,27 @@
+addressable_lambda:
+  name: "Bounce (Current Color)"
+  update_interval: 16ms
+  lambda: |-
+    static int position = 0;
+    static int direction = 1;
+    auto color = current_color;
+
+    it.all() = Color::BLACK;
+
+    // Draw bouncing ball with tail
+    for (int i = 0; i < 10; i++) {
+      int pos = position - (i * direction);
+      if (pos >= 0 && pos < it.size()) {
+        float brightness = 1.0f - (i / 10.0f);
+        it[pos] = Color(
+          color.r * brightness,
+          color.g * brightness,
+          color.b * brightness
+        );
+      }
+    }
+
+    position += direction;
+    if (position >= it.size() - 1 || position <= 0) {
+      direction *= -1;
+    }

@@ -1,0 +1,18 @@
+addressable_lambda:
+  name: "Chase (Current Color)"
+  update_interval: 50ms
+  lambda: |-
+    static int position = 0;
+    auto color = current_color;
+
+    it.all() = Color::BLACK;
+
+    // Light every 3rd LED with current color
+    for (int i = 0; i < it.size(); i++) {
+      if ((i + position) % 3 == 0) {
+        it[i] = color;
+      }
+    }
+
+    position++;
+    if (position >= 3) position = 0;

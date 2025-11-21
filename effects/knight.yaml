@@ -1,0 +1,41 @@
+addressable_lambda:
+  name: "霹雳游侠"
+  update_interval: 16ms
+  lambda: |-
+    static int center_pos = 0;
+    static bool forward = true;
+    const int tail_length = 20;
+
+    it.all() = Color(0, 0, 0);
+
+    // Draw center-out scan (red)
+    for (int i = 0; i < tail_length; i++) {
+      float brightness = 1.0 - (float(i) / tail_length);
+      int r = 255 * brightness;
+
+      // Left tail
+      int left_pos = center_pos - i;
+      if (left_pos >= 0 && left_pos < it.size()) {
+        it[left_pos] = Color(r, 0, 0);
+      }
+
+      // Right tail
+      int right_pos = center_pos + i;
+      if (right_pos >= 0 && right_pos < it.size()) {
+        it[right_pos] = Color(r, 0, 0);
+      }
+    }
+
+    if (forward) {
+      center_pos += 3;
+      if (center_pos >= (int)it.size()) {
+        forward = false;
+        center_pos = (int)it.size() - 1;
+      }
+    } else {
+      center_pos -= 3;
+      if (center_pos < 0) {
+        forward = true;
+        center_pos = 0;
+      }
+    }

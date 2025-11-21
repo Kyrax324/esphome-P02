@@ -1,0 +1,20 @@
+addressable_lambda:
+  name: "日落日出"
+  update_interval: 100ms
+  lambda: |-
+    static uint16_t progress = 0;
+    static bool rising = true;
+
+    float brightness = rising ? (float(progress) / 500.0) : (1.0 - float(progress) / 500.0);
+
+    int r = 255 * brightness;
+    int g = 100 * brightness;
+    int b = 20 * brightness;
+
+    it.all() = Color(r, g, b);
+
+    progress++;
+    if (progress >= 500) {
+      progress = 0;
+      rising = !rising;
+    }

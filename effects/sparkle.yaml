@@ -1,0 +1,17 @@
+addressable_lambda:
+  name: "闪烁"
+  update_interval: 50ms
+  lambda: |-
+    auto current = current_color;
+
+    // Fade all LEDs
+    for (int i = 0; i < it.size(); i++) {
+      auto color = it[i].get();
+      it[i] = Color(color.r * 0.9, color.g * 0.9, color.b * 0.9);
+    }
+
+    // Add random sparkles
+    if ((esp_random() % 100) < 30) {
+      int pos = esp_random() % it.size();
+      it[pos] = Color(current.r, current.g, current.b);
+    }

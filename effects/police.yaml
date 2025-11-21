@@ -1,0 +1,25 @@
+addressable_lambda:
+  name: "警灯"
+  update_interval: 100ms
+  lambda: |-
+    static int step = 0;
+    int half = it.size() / 2;
+
+    if (step % 2 == 0) {
+      // Red on left, Blue on right
+      for (int i = 0; i < half; i++) {
+        it[i] = Color(255, 0, 0);
+      }
+      for (int i = half; i < it.size(); i++) {
+        it[i] = Color(0, 0, 255);
+      }
+    } else {
+      // Blue on left, Red on right
+      for (int i = 0; i < half; i++) {
+        it[i] = Color(0, 0, 255);
+      }
+      for (int i = half; i < it.size(); i++) {
+        it[i] = Color(255, 0, 0);
+      }
+    }
+    step++;

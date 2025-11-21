@@ -1,0 +1,40 @@
+addressable_lambda:
+  name: "烟花"
+  update_interval: 16ms
+  lambda: |-
+    static int explosion_pos = -1;
+    static int explosion_age = 0;
+    const int max_radius = 50;
+
+    // Fade all LEDs
+    for (int i = 0; i < it.size(); i++) {
+      auto color = it[i].get();
+      it[i] = Color(color.r * 0.85, color.g * 0.85, color.b * 0.85);
+    }
+
+    // Trigger new explosion
+    if (explosion_pos == -1 && (esp_random() % 100) < 5) {
+      explosion_pos = (esp_random() % (it.size() - max_radius * 2)) + max_radius;
+      explosion_age = 0;
+    }
+
+    // Animate explosion
+    if (explosion_pos >= 0) {
+      int radius = explosion_age / 2;
+      float brightness = 1.0 - (float(explosion_age) / (max_radius * 2));
+
+      if (brightness > 0) {
+        for (int i = -radius; i <= radius; i++) {
+          int pos = explosion_pos + i;
+          if (pos >= 0 && pos < (int)it.size()) {
+            int r = (esp_random() % 155) + 100;
+            int g = (esp_random() % 155) + 100;
+            int b = (esp_random() % 155) + 100;
+            it[pos] = Color(r * brightness, g * brightness, b * brightness);
+          }
+        }
+        explosion_age++;
+      } else {
+        explosion_pos = -1;
+      }
+    }
