@@ -4,19 +4,17 @@ esphome:
 esp32:
   board: esp32-s3-devkitc-1
   framework:
-    type: esp-idf
+    type: arduino
 
 logger:
-  level: WARN
+  level: INFO
 
 web_server:
   port: 80
-  log: false
+  version: 2
 
 api:
   reboot_timeout: 0s
-  encryption:
-    key: "fabu41a6lIgZKCjPkhZ4kK38EC1vLwxr8S0rePFVgJ0="
 
 ota:
   platform: esphome
