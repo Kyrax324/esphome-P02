@@ -11,11 +11,10 @@ logger:
 
 web_server:
   port: 80
+  version: 2
 
 api:
   reboot_timeout: 0s
-  # encryption:
-    # key: "fabu41a6lIgZKCjPkhZ4kK38EC1vLwxr8S0rePFVgJ0="
 
 ota:
   platform: esphome
@@ -27,58 +26,7 @@ wifi:
     ssid: "Ceiling-Light-Recovery"
     password: "12345678"
 
-number:
-  - platform: template
-    name: "Red"
-    id: red_val
-    min_value: 0
-    max_value: 255
-    step: 1
-    initial_value: 255
-    optimistic: true
-
-  - platform: template
-    name: "Green"
-    id: green_val
-    min_value: 0
-    max_value: 255
-    step: 1
-    initial_value: 255
-    optimistic: true
-
-  - platform: template
-    name: "Blue"
-    id: blue_val
-    min_value: 0
-    max_value: 255
-    step: 1
-    initial_value: 255
-    optimistic: true
-
-  - platform: template
-    name: "Brightness"
-    id: brightness_val
-    min_value: 0
-    max_value: 100
-    step: 1
-    initial_value: 100
-    unit_of_measurement: "%"
-    optimistic: true
-    on_value:
-      - light.turn_on:
-          id: led_strip
-          brightness: !lambda "return id(brightness_val).state / 100.0;"
-
 button:
-  - platform: template
-    name: "Apply Color"
-    on_press:
-      - light.turn_on:
-          id: led_strip
-          red: !lambda "return id(red_val).state / 255.0;"
-          green: !lambda "return id(green_val).state / 255.0;"
-          blue: !lambda "return id(blue_val).state / 255.0;"
-
   - platform: template
     name: "Random Color"
     on_press:
@@ -105,28 +53,40 @@ button:
           red: 1.0
           green: 0.86
           blue: 0.68
-
-  # - platform: template
-  #   name: "6000K Cool White"
-  #   on_press:
-  #     - light.turn_on:
-  #         id: led_strip
-  #         red: 1.0
-  #         green: 1.0
-  #         blue: 1.0
+  
+  - platform: template
+    name: "6000K daylight"
+    on_press:
+      - light.turn_on:
+          id: led_strip
+          red: 1.0
+          green: 1.0
+          blue: 1.0
 
 light:
   - platform: esp32_rmt_led_strip
-    id: led_strip
-    name: "Livingroom Ceiling Light"
+    id: led_strip_physical
     chipset: WS2812
     rgb_order: RGB
     pin: GPIO16
     num_leds: 580
+    is_rgbw: false
 
+  - platform: partition
+    id: led_strip
+    name: "Livingroom Ceiling Light"
+    segments:
+      - id: led_strip_physical
+        from: 6
+        to: 579
     default_transition_length: 0s
     restore_mode: ALWAYS_ON
-
+    on_turn_on:
+      - light.turn_on:
+          id: led_strip
+          red: 1.0
+          green: 0.86
+          blue: 0.68
     effects:
       - addressable_rainbow:
 
@@ -187,16 +147,16 @@ light:
       - !include effects/breathing.yaml
       - !include effects/runway.yaml
       - !include effects/lightning.yaml
-      # - !include effects/aurora.yaml
-      # - !include effects/comet.yaml
-      # - !include effects/lava.yaml
-      # - !include effects/police.yaml
-      # - !include effects/theater.yaml
-      # - !include effects/sparkle.yaml
-      # - !include effects/fireworks.yaml
-      # - !include effects/candle.yaml
-      # - !include effects/ocean.yaml
-      # - !include effects/sunset.yaml
-      # - !include effects/pacman.yaml
-      # - !include effects/knight.yaml
-      # - !include effects/rain.yaml
+      - !include effects/aurora.yaml
+      - !include effects/comet.yaml
+      - !include effects/lava.yaml
+      - !include effects/police.yaml
+      - !include effects/theater.yaml
+      - !include effects/sparkle.yaml
+      - !include effects/fireworks.yaml
+      - !include effects/candle.yaml
+      - !include effects/ocean.yaml
+      - !include effects/sunset.yaml
+      - !include effects/pacman.yaml
+      - !include effects/knight.yaml
+      - !include effects/rain.yaml
