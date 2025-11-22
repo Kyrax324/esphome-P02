@@ -1,0 +1,26 @@
+addressable_lambda:
+  name: "彗星变色"
+  update_interval: 16ms
+  lambda: |-
+    static int pos = 0;
+    static Color comet_color = Color(255, 0, 0);
+    const int tail_length = 30;
+
+    it.all() = Color(0, 0, 0);
+
+    // Draw comet with fading tail
+    for (int i = 0; i < tail_length; i++) {
+      int led_pos = pos - i;
+      if (led_pos >= 0 && led_pos < it.size()) {
+        float brightness = 1.0 - (float(i) / tail_length);
+        brightness = brightness * brightness;  // Exponential fade
+        it[led_pos] = Color(comet_color.r * brightness, comet_color.g * brightness, comet_color.b * brightness);
+      }
+    }
+
+    pos += 5;
+    if (pos >= (int)it.size() + tail_length) {
+      pos = 0;
+      // Generate new random color for next loop
+      comet_color = Color(random(256), random(256), random(256));
+    }

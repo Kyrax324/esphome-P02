@@ -1,0 +1,19 @@
+addressable_lambda:
+  name: "Color Cycle"
+  update_interval: 50ms
+  lambda: |-
+    // Smooth rainbow wave cycling through the entire strip
+    // Full spectrum color rotation with gradual transitions
+    static int hue = 0;
+    for (int i = 0; i < it.size(); i++) {
+      int pixel_hue = (hue + (i * 360 / it.size())) % 360;
+      int r, g, b;
+      if (pixel_hue < 60) { r=255; g=pixel_hue*4.25; b=0; }
+      else if (pixel_hue < 120) { r=(120-pixel_hue)*4.25; g=255; b=0; }
+      else if (pixel_hue < 180) { r=0; g=255; b=(pixel_hue-120)*4.25; }
+      else if (pixel_hue < 240) { r=0; g=(240-pixel_hue)*4.25; b=255; }
+      else if (pixel_hue < 300) { r=(pixel_hue-240)*4.25; g=0; b=255; }
+      else { r=255; g=0; b=(360-pixel_hue)*4.25; }
+      it[i] = Color(r, g, b);
+    }
+    hue = (hue + 2) % 360;

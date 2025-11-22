@@ -1,0 +1,21 @@
+addressable_lambda:
+  name: "Shooting Stars"
+  update_interval: 30ms
+  lambda: |-
+    // Random white shooting stars across a dark blue night sky
+    // Multiple stars with trails moving across the strip
+    static int stars[5] = {-1, -1, -1, -1, -1};
+    it.all() = Color(0, 0, 10);
+    for (int i = 0; i < 5; i++) {
+      if (stars[i] < 0 && random(100) < 3) {
+        stars[i] = 0;
+      }
+      if (stars[i] >= 0) {
+        for (int j = 0; j < 5 && (stars[i] - j) >= 0; j++) {
+          int brightness = 255 - (j * 50);
+          it[stars[i] - j] = Color(brightness, brightness, brightness);
+        }
+        stars[i]++;
+        if (stars[i] >= it.size()) stars[i] = -1;
+      }
+    }

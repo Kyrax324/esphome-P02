@@ -1,0 +1,38 @@
+- addressable_lambda:
+    name: "Matrix Rain (Green)"
+    update_interval: 50ms
+    lambda: |-
+      // Digital rain falling effect like The Matrix movie - Default Green
+      static int drops[50];
+      static bool initialized = false;
+      if (!initialized) {
+        for (int i = 0; i < 50; i++) drops[i] = random(it.size());
+        initialized = true;
+      }
+      it.all() = Color(0, 0, 0);
+      for (int i = 0; i < 50; i++) {
+        it[drops[i]] = Color(0, 255, 0);
+        if (drops[i] > 0) it[drops[i] - 1] = Color(0, 100, 0);
+        drops[i]++;
+        if (drops[i] >= it.size()) drops[i] = 0;
+      }
+
+- addressable_lambda:
+    name: "Matrix Rain (Current Color)"
+    update_interval: 50ms
+    lambda: |-
+      // Digital rain falling effect - Uses current light color
+      static int drops[50];
+      static bool initialized = false;
+      if (!initialized) {
+        for (int i = 0; i < 50; i++) drops[i] = random(it.size());
+        initialized = true;
+      }
+      auto color = current_color;
+      it.all() = Color(0, 0, 0);
+      for (int i = 0; i < 50; i++) {
+        it[drops[i]] = color;
+        if (drops[i] > 0) it[drops[i] - 1] = Color(color.r * 0.4, color.g * 0.4, color.b * 0.4);
+        drops[i]++;
+        if (drops[i] >= it.size()) drops[i] = 0;
+      }

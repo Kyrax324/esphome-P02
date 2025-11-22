@@ -1,0 +1,89 @@
+addressable_lambda:
+  name: "Space Invaders"
+  update_interval: 80ms
+  lambda: |-
+    // Space Invaders game with moving aliens and shooting
+    // Green aliens move back and forth, red laser shoots up
+    static int invaders[10];
+    static int invader_dir = 1;
+    static int laser_pos = -1;
+    static int player_pos = 5;
+    static bool initialized = false;
+
+    if (!initialized) {
+      for (int i = 0; i < 10; i++) {
+        invaders[i] = 40 + (i * 5);
+      }
+      initialized = true;
+    }
+
+    // Clear all
+    it.all() = Color(0, 0, 0);
+
+    // Move invaders
+    for (int i = 0; i < 10; i++) {
+      invaders[i] += invader_dir;
+    }
+
+    // Check boundaries and reverse
+    bool should_reverse = false;
+    for (int i = 0; i < 10; i++) {
+      if (invaders[i] >= it.size() - 10 || invaders[i] <= 10) {
+        should_reverse = true;
+        break;
+      }
+    }
+    if (should_reverse) {
+      invader_dir = -invader_dir;
+    }
+
+    // Move laser
+    if (laser_pos >= 0) {
+      laser_pos += 2;
+      if (laser_pos >= it.size()) laser_pos = -1;
+
+      // Check hit
+      for (int i = 0; i < 10; i++) {
+        if (invaders[i] >= 0 && abs(laser_pos - invaders[i]) < 2) {
+          invaders[i] = -1; // destroy invader
+          laser_pos = -1;
+        }
+      }
+    }
+
+    // Spawn new laser randomly
+    if (laser_pos < 0 && random(100) < 10) {
+      laser_pos = player_pos;
+    }
+
+    // Respawn invaders if all destroyed
+    bool all_dead = true;
+    for (int i = 0; i < 10; i++) {
+      if (invaders[i] >= 0) {
+        all_dead = false;
+        break;
+      }
+    }
+    if (all_dead) {
+      for (int i = 0; i < 10; i++) {
+        invaders[i] = 40 + (i * 5);
+      }
+    }
+
+    // Draw invaders (green)
+    for (int i = 0; i < 10; i++) {
+      if (invaders[i] >= 0 && invaders[i] < it.size()) {
+        it[invaders[i]] = Color(0, 255, 0);
+        if (invaders[i] + 1 < it.size()) it[invaders[i] + 1] = Color(0, 100, 0);
+      }
+    }
+
+    // Draw player (blue)
+    for (int i = 0; i < 5; i++) {
+      it[player_pos + i] = Color(0, 0, 255);
+    }
+
+    // Draw laser (red)
+    if (laser_pos >= 0 && laser_pos < it.size()) {
+      it[laser_pos] = Color(255, 0, 0);
+    }

@@ -1,0 +1,58 @@
+addressable_lambda:
+  name: "Pong"
+  update_interval: 50ms
+  lambda: |-
+    // Classic Pong game with two paddles and a ball
+    // Ball bounces between paddles at each end
+    static int ball_pos = 30;
+    static int ball_dir = 1;
+    static int paddle1_pos = 5;
+    static int paddle2_pos = 5;
+    static int paddle_size = 7;
+
+    // Clear all
+    it.all() = Color(0, 0, 0);
+
+    // Move ball
+    ball_pos += ball_dir;
+
+    // Check paddle 1 collision (left side)
+    if (ball_pos <= paddle_size && ball_dir < 0) {
+      if (ball_pos >= 0 && ball_pos <= paddle_size) {
+        ball_dir = 1;
+      }
+    }
+
+    // Check paddle 2 collision (right side)
+    if (ball_pos >= it.size() - paddle_size && ball_dir > 0) {
+      if (ball_pos >= it.size() - paddle_size && ball_pos < it.size()) {
+        ball_dir = -1;
+      }
+    }
+
+    // Reset if out of bounds
+    if (ball_pos < 0 || ball_pos >= it.size()) {
+      ball_pos = it.size() / 2;
+      ball_dir = random(2) ? 1 : -1;
+    }
+
+    // Move paddles randomly
+    if (random(10) < 3) {
+      paddle1_pos = random(paddle_size);
+      paddle2_pos = random(paddle_size);
+    }
+
+    // Draw paddle 1 (blue)
+    for (int i = 0; i < paddle_size; i++) {
+      it[i] = Color(0, 0, 255);
+    }
+
+    // Draw paddle 2 (blue)
+    for (int i = it.size() - paddle_size; i < it.size(); i++) {
+      it[i] = Color(0, 0, 255);
+    }
+
+    // Draw ball (white)
+    if (ball_pos >= 0 && ball_pos < it.size()) {
+      it[ball_pos] = Color(255, 255, 255);
+    }

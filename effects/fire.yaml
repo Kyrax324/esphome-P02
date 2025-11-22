@@ -1,0 +1,34 @@
+- addressable_lambda:
+    name: "Fire (Orange)"
+    update_interval: 30ms
+    lambda: |-
+      // Realistic flickering fire simulation - Default Orange/Red
+      static uint8_t heat[580];
+      for (int i = 0; i < it.size(); i++) {
+        heat[i] = (heat[i] > 30) ? heat[i] - random(30) : 0;
+      }
+      for (int i = 0; i < 3; i++) {
+        heat[random(it.size())] = random(200, 255);
+      }
+      for (int i = 0; i < it.size(); i++) {
+        int h = heat[i];
+        it[i] = Color(h, h * 0.4, 0);
+      }
+
+- addressable_lambda:
+    name: "Fire (Current Color)"
+    update_interval: 30ms
+    lambda: |-
+      // Realistic flickering fire simulation - Uses current light color
+      static uint8_t heat[580];
+      for (int i = 0; i < it.size(); i++) {
+        heat[i] = (heat[i] > 30) ? heat[i] - random(30) : 0;
+      }
+      for (int i = 0; i < 3; i++) {
+        heat[random(it.size())] = random(200, 255);
+      }
+      auto color = current_color;
+      for (int i = 0; i < it.size(); i++) {
+        float intensity = heat[i] / 255.0;
+        it[i] = Color(color.r * intensity, color.g * intensity, color.b * intensity);
+      }

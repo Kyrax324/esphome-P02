@@ -1,0 +1,117 @@
+addressable_lambda:
+  name: "Snake Game"
+  update_interval: 30ms
+  lambda: |-
+    // Classic snake game with digestion and hunting behavior
+    // Snake moves slow normally, speeds up when near food (hunting!)
+    // Food moves through snake body before becoming tail
+    // Victory at 30 points with rainbow animation
+    static int snake[50];
+    static int snake_length = 5;
+    static int food_pos = 30;
+    static int direction = 1;
+    static bool initialized = false;
+    static bool victory = false;
+    static int victory_frame = 0;
+    static int digestion_pos = -1; // Track food position in stomach
+    static int move_counter = 0; // For variable speed
+
+    if (!initialized) {
+      for (int i = 0; i < snake_length; i++) {
+        snake[i] = i;
+      }
+      food_pos = random(20, it.size() - 20);
+      initialized = true;
+    }
+
+    // Victory animation when snake reaches 30 LEDs
+    if (snake_length >= 30 && !victory) {
+      victory = true;
+      victory_frame = 0;
+    }
+
+    if (victory) {
+      // Rainbow celebration animation
+      victory_frame++;
+      for (int i = 0; i < it.size(); i++) {
+        int hue = (victory_frame * 10 + i * 5) % 360;
+        if (hue < 60) it[i] = Color(255, hue * 4, 0);
+        else if (hue < 120) it[i] = Color((120 - hue) * 4, 255, 0);
+        else if (hue < 180) it[i] = Color(0, 255, (hue - 120) * 4);
+        else if (hue < 240) it[i] = Color(0, (240 - hue) * 4, 255);
+        else if (hue < 300) it[i] = Color((hue - 240) * 4, 0, 255);
+        else it[i] = Color(255, 0, (360 - hue) * 4);
+      }
+      // Reset after 5 seconds
+      if (victory_frame > 100) {
+        victory = false;
+        snake_length = 5;
+        for (int i = 0; i < snake_length; i++) snake[i] = i;
+        food_pos = random(20, it.size() - 20);
+      }
+      return;
+    }
+
+    // Clear all
+    it.all() = Color(0, 0, 0);
+
+    // Check distance to food - hunt mode if close!
+    int distance_to_food = abs(snake[0] - food_pos);
+    bool hunting = distance_to_food < 50; // Hunt within 50 LEDs
+
+    // Variable speed: slow (every 3 frames) or fast (every frame)
+    move_counter++;
+    bool should_move = hunting || (move_counter % 3 == 0);
+
+    if (should_move) {
+      // Move snake
+      int new_head = snake[0] + direction;
+      if (new_head >= it.size() || new_head < 0) {
+        direction = -direction;
+        new_head = snake[0] + direction;
+      }
+
+      // Check if eating food
+      if (abs(new_head - food_pos) <= 1) {
+        digestion_pos = 0; // Start digestion at head
+        food_pos = random(it.size());
+      }
+
+      // Update snake body
+      for (int i = snake_length - 1; i > 0; i--) {
+        snake[i] = snake[i - 1];
+      }
+      snake[0] = new_head;
+    }
+
+    // Move food through digestion
+    if (digestion_pos >= 0) {
+      digestion_pos++;
+      if (digestion_pos >= snake_length) {
+        // Food reached tail, grow snake
+        if (snake_length < 50) snake_length++;
+        digestion_pos = -1;
+      }
+    }
+
+    // Draw snake (green normally, red eyes when hunting!)
+    for (int i = 0; i < snake_length; i++) {
+      int brightness = 255 - (i * 3);
+      if (brightness < 50) brightness = 50;
+
+      // Show digesting food as yellow dot moving through body
+      if (digestion_pos >= 0 && i == digestion_pos) {
+        it[snake[i]] = Color(255, 255, 0); // Yellow for food in stomach
+      } else if (i == 0 && hunting) {
+        // Red head when hunting!
+        it[snake[i]] = Color(255, brightness * 0.3, 0);
+      } else {
+        it[snake[i]] = Color(0, brightness, 0);
+      }
+    }
+
+    // Draw food (red, pulsing)
+    static int pulse = 0;
+    pulse = (pulse + 1) % 20;
+    int food_brightness = 155 + pulse * 5;
+    it[food_pos] = Color(food_brightness, 0, 0);

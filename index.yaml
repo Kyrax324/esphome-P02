@@ -9,9 +9,9 @@ esp32:
 logger:
   level: INFO
 
-web_server:
-  port: 80
-  version: 2
+# web_server:
+#   port: 80
+#   version: 2
 
 api:
   reboot_timeout: 0s
@@ -149,6 +149,7 @@ light:
       - !include effects/lightning.yaml
       - !include effects/aurora.yaml
       - !include effects/comet.yaml
+      - !include effects/comet_random_color.yaml
       - !include effects/lava.yaml
       - !include effects/police.yaml
       - !include effects/theater.yaml
@@ -157,6 +158,89 @@ light:
       - !include effects/candle.yaml
       - !include effects/ocean.yaml
       - !include effects/sunset.yaml
-      - !include effects/pacman.yaml
       - !include effects/knight.yaml
       - !include effects/rain.yaml
+      - !include effects/bounce.yaml
+      - !include effects/chase.yaml
+      - !include effects/glitter.yaml
+      - !include effects/gradient.yaml
+      - !include effects/heartbeat.yaml
+      - !include effects/wave.yaml
+
+      # Matrix Rain effects
+      - addressable_lambda:
+          name: "Matrix Rain (Green)"
+          update_interval: 50ms
+          lambda: |-
+            static int drops[50];
+            static bool initialized = false;
+            if (!initialized) {
+              for (int i = 0; i < 50; i++) drops[i] = random(it.size());
+              initialized = true;
+            }
+            it.all() = Color(0, 0, 0);
+            for (int i = 0; i < 50; i++) {
+              it[drops[i]] = Color(0, 255, 0);
+              if (drops[i] > 0) it[drops[i] - 1] = Color(0, 100, 0);
+              drops[i]++;
+              if (drops[i] >= it.size()) drops[i] = 0;
+            }
+
+      - addressable_lambda:
+          name: "Matrix Rain (Current Color)"
+          update_interval: 50ms
+          lambda: |-
+            static int drops2[50];
+            static bool initialized2 = false;
+            if (!initialized2) {
+              for (int i = 0; i < 50; i++) drops2[i] = random(it.size());
+              initialized2 = true;
+            }
+            auto color = current_color;
+            it.all() = Color(0, 0, 0);
+            for (int i = 0; i < 50; i++) {
+              it[drops2[i]] = color;
+              if (drops2[i] > 0) it[drops2[i] - 1] = Color(color.r * 0.4, color.g * 0.4, color.b * 0.4);
+              drops2[i]++;
+              if (drops2[i] >= it.size()) drops2[i] = 0;
+            }
+
+      # Fire effects
+      - addressable_lambda:
+          name: "Fire (Orange)"
+          update_interval: 30ms
+          lambda: |-
+            static uint8_t heat[580];
+            for (int i = 0; i < it.size(); i++) {
+              heat[i] = (heat[i] > 30) ? heat[i] - random(30) : 0;
+            }
+            for (int i = 0; i < 3; i++) {
+              heat[random(it.size())] = random(200, 255);
+            }
+            for (int i = 0; i < it.size(); i++) {
+              int h = heat[i];
+              it[i] = Color(h, h * 0.4, 0);
+            }
+
+      - addressable_lambda:
+          name: "Fire (Current Color)"
+          update_interval: 30ms
+          lambda: |-
+            static uint8_t heat2[580];
+            for (int i = 0; i < it.size(); i++) {
+              heat2[i] = (heat2[i] > 30) ? heat2[i] - random(30) : 0;
+            }
+            for (int i = 0; i < 3; i++) {
+              heat2[random(it.size())] = random(200, 255);
+            }
+            auto color = current_color;
+            for (int i = 0; i < it.size(); i++) {
+              float intensity = heat2[i] / 255.0;
+              it[i] = Color(color.r * intensity, color.g * intensity, color.b * intensity);
+            }
+
+      - !include effects/colorcycle.yaml
+      - !include effects/shootingstars.yaml
+      - !include effects/snake.yaml
+      - !include effects/pong.yaml
+      - !include effects/spaceinvaders.yaml
