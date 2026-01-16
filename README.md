@@ -10,6 +10,19 @@
 - **ESPHome**: 2025.10.3
 - **Framework**: ESP-IDF
 - **Protocol**: WS2812 (WS2815 compatible)
+- **Python**: 3.13 or earlier (ESPHome doesn't support 3.14 yet)
+
+## Setup
+```bash
+# Install Python 3.13 if needed
+brew install python@3.13
+
+# Install ESPHome with Python 3.13
+pipx install esphome --python /opt/homebrew/bin/python3.13
+
+# Run ESPHome
+esphome run index.yaml --device OTA
+```
 
 ## Configuration
 - **Main Config**: `index.yaml`

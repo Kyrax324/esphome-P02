@@ -1,0 +1,78 @@
+addressable_lambda:
+  name: "Sauron Eye"
+  update_interval: 20ms
+  lambda: |-
+    // Single red eye with fiery glow that watches the room - smooth movement
+    static float eye_pos = 0;
+    static int target_pos = 0;
+    static int wait_time = 0;
+    static float phase = 0;
+    static bool initialized = false;
+
+    if (!initialized) {
+      eye_pos = it.size() / 2.0;
+      target_pos = eye_pos;
+      initialized = true;
+    }
+
+    phase += 0.08;
+
+    // Smooth movement logic with floating point position
+    if (wait_time > 0) {
+      wait_time--;
+    } else if (abs(eye_pos - target_pos) < 0.5) {
+      // Reached target, wait briefly and pick new target
+      wait_time = random(30, 80);
+      target_pos = random(20, it.size() - 20);
+    } else {
+      // Smooth movement towards target
+      float distance = target_pos - eye_pos;
+      float speed = 0.8; // Smooth speed
+      eye_pos += (distance > 0 ? speed : -speed);
+    }
+
+    // Clear all to black
+    it.all() = Color(0, 0, 0);
+
+    // Draw single red eye with glowing frame using smooth position
+    int pupil_size = 1;
+    int iris_size = 4;
+    int glow_size = 12;
+
+    for (int i = 0; i < it.size(); i++) {
+      float distance = abs(i - eye_pos);
+
+      if (distance <= glow_size) {
+        float flicker = sin(phase * 2 + i * 0.3) * 0.15;
+
+        // Pupil - dark red center with pulse
+        if (distance <= pupil_size) {
+          float pulse = 0.7 + 0.3 * sin(phase);
+          it[i] = Color(
+            (int)(80 * pulse),
+            0,
+            0
+          );
+        }
+        // Iris - bright red
+        else if (distance <= iris_size) {
+          float intensity = 1.0 - (distance - pupil_size) / (iris_size - pupil_size);
+          intensity = intensity * (1.0 + flicker);
+          it[i] = Color(
+            (int)(255 * intensity),
+            (int)(20 * intensity),
+            0
+          );
+        }
+        // Glowing frame - orange to yellow gradient
+        else {
+          float intensity = 1.0 - (distance - iris_size) / (glow_size - iris_size);
+          intensity = intensity * (0.8 + flicker);
+          it[i] = Color(
+            (int)(255 * intensity),
+            (int)(140 * intensity),
+            (int)(20 * intensity)
+          );
+        }
+      }
+    }

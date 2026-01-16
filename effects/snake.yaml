@@ -1,11 +1,12 @@
 addressable_lambda:
   name: "Snake Game"
-  update_interval: 30ms
+  update_interval: 25ms
   lambda: |-
     // Classic snake game with digestion and hunting behavior
     // Snake moves slow normally, speeds up when near food (hunting!)
     // Food moves through snake body before becoming tail
-    // Victory at 30 points with rainbow animation
+    // Victory at 20 points with rainbow animation
+    static const int WIN_LENGTH = 20;
     static int snake[50];
     static int snake_length = 5;
     static int food_pos = 30;
@@ -24,8 +25,8 @@ addressable_lambda:
       initialized = true;
     }
 
-    // Victory animation when snake reaches 30 LEDs
-    if (snake_length >= 30 && !victory) {
+    // Victory animation when snake reaches WIN_LENGTH LEDs
+    if (snake_length >= WIN_LENGTH && !victory) {
       victory = true;
       victory_frame = 0;
     }
@@ -103,8 +104,8 @@ addressable_lambda:
       if (digestion_pos >= 0 && i == digestion_pos) {
         it[snake[i]] = Color(255, 255, 0); // Yellow for food in stomach
       } else if (i == 0 && hunting) {
-        // Red head when hunting!
-        it[snake[i]] = Color(255, brightness * 0.3, 0);
+        // Purple head when hunting!
+        it[snake[i]] = Color(brightness, 0, brightness);
       } else {
         it[snake[i]] = Color(0, brightness, 0);
       }
